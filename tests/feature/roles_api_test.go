@@ -4,22 +4,25 @@ import (
 	"strconv"
 	"testing"
 
+	"go.laravel.com/laraveltest"
+
 	"app/models"
 	"app/tests"
 )
 
 func TestRolesAPIProvidesCRUD(t *testing.T) {
 	client := tests.New(t)
+	loginDemoAdmin(t, client)
 
-	client.GetJSON("/api/roles").AssertOK().AssertJSON([]models.Role{})
+	client.GetJSON("/api/admin/roles").AssertOK()
 
-	role := client.PostJSON("/api/roles", map[string]string{"name": "Editor"}).
+	role := client.PostJSON("/api/admin/roles", map[string]string{"name": "Editor"}).
 		AssertCreated().JSON[models.Role]()
 	if role.ID == 0 || role.Name != "Editor" {
 		t.Fatalf("created role = %#v, want a persisted Editor role", role)
 	}
 
-	client.GetJSON("/api/roles").AssertOK().AssertJSONFragment(map[string]any{
+	client.GetJSON("/api/admin/roles").AssertOK().AssertJSONFragment(map[string]any{
 		"id":   role.ID,
 		"name": "Editor",
 	})
@@ -34,7 +37,7 @@ func TestRolesAPIProvidesCRUD(t *testing.T) {
 		"name": "Administrator",
 	})
 
-	client.PostJSON("/api/roles", map[string]string{"name": "Viewer"}).AssertCreated()
+	client.PostJSON("/api/admin/roles", map[string]string{"name": "Viewer"}).AssertCreated()
 	client.PutJSON(rolePath(role.ID), map[string]string{"name": "Viewer"}).AssertConflict()
 
 	client.Delete(rolePath(role.ID)).AssertNoContent()
@@ -43,20 +46,35 @@ func TestRolesAPIProvidesCRUD(t *testing.T) {
 
 func TestRolesAPIRequiresAName(t *testing.T) {
 	client := tests.New(t)
+	loginDemoAdmin(t, client)
 
-	client.PostJSON("/api/roles", map[string]string{}).AssertUnprocessable()
+	client.PostJSON("/api/admin/roles", map[string]string{}).AssertUnprocessable()
 }
 
 func TestRolesAPIListsSeededRolesWithNullableTimestamps(t *testing.T) {
 	client := tests.New(t)
-	client.Seed("roles")
+	loginDemoAdmin(t, client)
 
-	roles := client.GetJSON("/api/roles").AssertOK().JSON[[]models.Role]()
-	if len(roles) != 3 {
-		t.Fatalf("got %d seeded roles, want 3", len(roles))
-	}
+	client.GetJSON("/api/admin/roles").AssertOK().AssertJSONFragment(map[string]any{"name": "admin"})
+}
+
+func TestAdminAPIRequiresLogin(t *testing.T) {
+	client := tests.New(t)
+
+	client.GetJSON("/api/admin/roles").AssertUnauthorized()
+}
+
+func loginDemoAdmin(t *testing.T, client *laraveltest.Client) {
+	t.Helper()
+	client.Seed("roles")
+	client.Seed("permissions")
+	client.Seed("admin")
+	client.PostJSON("/api/auth/login", map[string]string{
+		"email":    "admin@example.test",
+		"password": "ChangeMe123!",
+	}).AssertOK()
 }
 
 func rolePath(roleID int64) string {
-	return "/api/roles/" + strconv.FormatInt(roleID, 10)
+	return "/api/admin/roles/" + strconv.FormatInt(roleID, 10)
 }

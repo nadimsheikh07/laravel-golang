@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/inertia"
+	frameworkmiddleware "go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -31,6 +32,15 @@ func Options() laravel.Options {
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
+			for _, middleware := range m.Web {
+				switch middleware.(type) {
+				case frameworkmiddleware.EncryptCookies, frameworkmiddleware.StartSession,
+					frameworkmiddleware.ValidateCSRFToken:
+					m.API.Append(middleware)
+				}
+			}
+
+			m.API.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
 				Share:     share,

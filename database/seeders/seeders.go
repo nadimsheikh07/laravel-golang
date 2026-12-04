@@ -13,6 +13,8 @@ var All = []laravel.Seeder{
 	{Name: "database", Run: database},
 	{Name: "roles", Run: roles},
 	{Name: "users", Run: users},
+	{Name: "permissions", Run: permissions},
+	{Name: "admin", Run: admin},
 }
 
 func database(ctx context.Context) error {

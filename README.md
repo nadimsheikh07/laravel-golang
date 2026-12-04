@@ -19,6 +19,12 @@ Laravel is accessible, powerful, and provides tools required for large, robust a
 
 ## Learning Laravel
 
+## API
+
+The cookie-authenticated admin API is available under `/api/admin`. Log in with `POST /api/auth/login`, send the session cookie and CSRF token on state-changing requests, and log out with `POST /api/auth/logout`. Public catalog reads are available under `/api/open/categories` and `/api/open/products`; both lists accept `search`, `sort`, `direction`, `per_page`, and an opaque `page` cursor.
+
+For local development and tests, `laravel db:seed` creates `admin@example.test` with password `ChangeMe123!` and grants it all seeded permissions. This account is not created in production; never enable these credentials for a live environment.
+
 Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
 
 ## Code of Conduct
