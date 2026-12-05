@@ -30,12 +30,14 @@ func Options() laravel.Options {
 			Channels: routes.Channels,
 			Health:   "/up",
 		},
+
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
+
 			for _, middleware := range m.Web {
 				switch middleware.(type) {
-				case frameworkmiddleware.EncryptCookies, frameworkmiddleware.StartSession,
-					frameworkmiddleware.ValidateCSRFToken:
+				case frameworkmiddleware.EncryptCookies,
+					frameworkmiddleware.StartSession:
 					m.API.Append(middleware)
 				}
 			}
@@ -47,6 +49,7 @@ func Options() laravel.Options {
 				ErrorPage: "Error",
 			})
 		},
+
 		Views: resources.Views,
 
 		Drivers:    []db.Driver{postgres.Driver},
